@@ -1,13 +1,29 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import Student
+from .forms import StudentForm
 
+def student_list(request):
+    students = Student.objects.all()
+    return render(request, 'student_list.html', {'students': students})
 
-def cylinder_area(request):
-    area = None
+def student_create(request):
+    form = StudentForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        return redirect('student_list')
+    return render(request, 'student_form.html', {'form': form, 'title': 'Add Student'})
 
-    if request.method == "POST":
-        r = int(request.POST.get("radius"))
-        h = int(request.POST.get("height"))
+def student_update(request, pk):
+    student = get_object_or_404(Student, pk=pk)
+    form = StudentForm(request.POST or None, instance=student)
+    if form.is_valid():
+        form.save()
+        return redirect('student_list')
+    return render(request, 'student_form.html', {'form': form, 'title': 'Update Student'})
 
-        area = 2 * 3.14 * r * h + 2 * 3.14 * r * r
-
-    return render(request, "mathapp/math.html", {"area": area})
+def student_delete(request, pk):
+    student = get_object_or_404(Student, pk=pk)
+    if request.method == 'POST':
+        student.delete()
+        return redirect('student_list')
+    return render(request, 'student_confirm_delete.html', {'student': student})
